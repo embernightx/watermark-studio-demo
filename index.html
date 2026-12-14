@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{APP_TITLE}}</title>
+<!--
+  =============================================================
+  EXTERNAL DEPENDENCIES (bundle locally if offline-use required)
+  =============================================================
+  1. Google Fonts — Quicksand (400,500,600,700)
+     URL: https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap
+     To self-host: download WOFF2 files from google-webfonts-helper
+     and replace the <link> below with a local @font-face declaration.
+  2. (No JS CDN dependencies — zip writer is included inline.)
+  =============================================================
+-->
+<!-- {{BRAND_FAVICON}} — Replace with your own favicon. Current: neutral watermark icon SVG. -->
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='12' fill='%23bd91a8' stroke='%2338313f' stroke-width='3'/><rect x='22' y='32' width='56' height='36' rx='4' fill='none' stroke='%23fff' stroke-width='3' stroke-dasharray='4 3'/><text x='50' y='55' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23fff' font-style='italic'>©</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+     ███ BUYER CONFIG — CSS ███
+     ---------------------------------------------------------------------
+     Customize the visual defaults here.
+
+     - Default theme: change via JS config (BUYER_CONFIG.DEFAULT_THEME below)
+     - Theme colors: edit the [data-theme="dusk|dark|soft-mono"]
+       blocks right under this comment. --df-primary is the main accent.
+     - Font: change the font stack in `body { font-family: ... }` below AND
+       update the Google Fonts <link> in <head>, or self-host (see deps note).
+     - Radius: --radius token below.
+
+     Legacy variable names (--cream, --rose, --taupe) are kept as aliases
+     so no further edits are needed in the rest of the file.
+     ===================================================================== */
+  :root {
+    --radius: 18px;
+  }
+  :root, [data-theme="dusk"] {
+    --df-ink: #38313F; --df-ink-soft: #927F9D;
+    --df-primary: #796783; --df-primary-deep: #5F5069;
+    --df-border-soft: #BDB2C5;
+    --df-surface: #E5DDEA; --df-panel-solid: #E5DDEA; --df-surface-alt: #D5CCDC;
+    --df-accent-rose: #BD91A8; --df-accent-sage: #96A79C;
+    --bg-gradient: linear-gradient(135deg, #D2CAD8 0%, #C5BBCF 50%, #B7ADBF 100%);
+    --cream: var(--df-surface); --cream-dark: var(--df-border-soft);
+    --taupe: var(--df-ink-soft); --taupe-dark: var(--df-primary-deep);
+    --rose: var(--df-accent-rose); --rose-dark: var(--df-primary);
+    --sage: var(--df-accent-sage); --ink: var(--df-ink);
+    --shadow: rgba(56, 49, 63, 0.15);
+    --panel-solid: #fdfaf4;
+  }
+  [data-theme="soft-mono"] {
+    --df-ink: #141414; --df-ink-soft: #5E5E5E;
+    --df-primary: #4A4A4A; --df-primary-deep: #1A1A1A;
+    --df-border-soft: #DEDEDE;
+    --df-surface: #FAFAFA; --df-panel-solid: #FAFAFA; --df-surface-alt: #E4E4E4;
+    --df-accent-rose: #8C8C8C; --df-accent-sage: #8C8C8C;
+    --bg-gradient: linear-gradient(135deg, #F7F7F7 0%, #F2F2F2 50%, #EDEDED 100%);
+    --cream: var(--df-surface); --cream-dark: var(--df-border-soft);
+    --taupe: var(--df-ink-soft); --taupe-dark: var(--df-primary-deep);
+    --rose: var(--df-accent-rose); --rose-dark: var(--df-primary);
+    --sage: var(--df-accent-sage); --ink: var(--df-ink);
+    --shadow: rgba(0, 0, 0, 0.1);
+    --panel-solid: #ffffff;
+  }
+  [data-theme="dark"] {
+    --df-ink: #EEEAF0; --df-ink-soft: #BDBBB9;
+    --df-primary: #B49CBA; --df-primary-deep: #9A82A1;
+    --df-border-soft: #665978;
+    --df-surface: #302C3E; --df-panel-solid: #302C3E; --df-surface-alt: #3A3550;
+    --df-accent-rose: #C7B5CB; --df-accent-sage: #8FAFA0;
+    --bg-gradient: linear-gradient(135deg, #222536 0%, #292638 50%, #302C3E 100%);
+    --cream: var(--df-surface); --cream-dark: var(--df-border-soft);
+    --taupe: var(--df-ink-soft); --taupe-dark: var(--df-primary-deep);
+    --rose: var(--df-accent-rose); --rose-dark: var(--df-primary);
+    --sage: var(--df-accent-sage); --ink: var(--df-ink);
+    --shadow: rgba(0, 0, 0, 0.4);
+    --panel-solid: #353047;
+  }
+  [data-font="dyslexic"] body { font-family: 'OpenDyslexic', 'Comic Sans MS', cursive; }
+  [data-size="s"] { --font-scale: 0.85; }
+  [data-size="m"] { --font-scale: 1; }
+  [data-size="l"] { --font-scale: 1.2; }
+  :root { --font-scale: 1; }
+  body { font-size: calc(14px * var(--font-scale)); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Quicksand', -apple-system, sans-serif;
+    background: var(--bg-gradient);
+    color: var(--ink);
+    padding: 16px;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 26px;
+    color: var(--taupe-dark);
+    font-weight: normal;
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    color: var(--taupe);
+    font-size: 13px;
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  /* STEPPER */
+  .stepper {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fdfaf4;
+    border: 1px solid var(--cream-dark);
+    font-size: 12px;
+    color: var(--taupe);
+    transition: all 0.2s;
+  }
+  .step-pill .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--cream-dark);
+    color: var(--taupe-dark);
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .step-pill.active {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+    box-shadow: 0 2px 6px rgba(196, 145, 122, 0.3);
+  }
+  .step-pill.active .num {
+    background: white;
+    color: var(--rose-dark);
+  }
+  .step-pill.done {
+    background: var(--sage);
+    color: white;
+    border-color: var(--sage);
+  }
+  .step-pill.done .num {
+    background: white;
+    color: var(--sage);
+  }
+  .step-arrow {
+    color: var(--cream-dark);
+    font-size: 14px;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 14px;
+    height: calc(100vh - 140px);
+  }
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .step-panel {
+    background: var(--panel-solid);
+    border: 1px solid var(--cream-dark);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 8px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .step-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .step-header {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--cream-dark);
+    margin-bottom: 14px;
+  }
+  .step-header h2 {
+    font-size: 17px;
+    color: var(--taupe-dark);
+    font-weight: normal;
+    letter-spacing: 0.4px;
+  }
+  .step-header .step-desc {
+    font-size: 12px;
+    color: var(--taupe);
+    font-style: italic;
+    margin-top: 3px;
+  }
+  .step-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 14px;
+    margin-top: 14px;
+    border-top: 1px solid var(--cream-dark);
+  }
+
+  /* RIGHT COL: preview + filmstrip */
+  .right-col {
+    position: sticky;
+    top: 10px;
+    align-self: start;
+    height: calc(100vh - 140px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .canvas-wrap {
+    background: var(--panel-solid);
+    border: 1px solid var(--cream-dark);
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 2px 8px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 42px;
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+  }
+  .preview-label {
+    position: absolute;
+    top: 10px; left: 14px;
+    font-size: 11px;
+    color: var(--taupe);
+    font-style: italic;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: var(--panel-solid);
+    padding: 3px 8px;
+    border-radius: 4px;
+    z-index: 5;
+  }
+  .preview-counter {
+    position: absolute;
+    top: 10px; right: 14px;
+    font-size: 11px;
+    color: var(--taupe-dark);
+    background: var(--panel-solid);
+    padding: 3px 8px;
+    border-radius: 4px;
+    z-index: 5;
+  }
+  #stage {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+    background:
+      linear-gradient(45deg, #e8dfcc 25%, transparent 25%),
+      linear-gradient(-45deg, #e8dfcc 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e8dfcc 75%),
+      linear-gradient(-45deg, transparent 75%, #e8dfcc 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  #baseImage {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 290px);
+  }
+  #wmCanvas {
+    position: absolute;
+    cursor: move;
+    user-select: none;
+  }
+  .empty-state {
+    color: var(--taupe);
+    text-align: center;
+    padding: 60px 20px;
+    font-style: italic;
+  }
+  .filmstrip {
+    background: var(--panel-solid);
+    border: 1px solid var(--cream-dark);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 2px 8px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 90px;
+  }
+  .filmstrip-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    padding: 4px;
+  }
+  .thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 70px;
+    height: 70px;
+    border: 2px solid var(--cream-dark);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--cream);
+    transition: all 0.15s;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .thumb.active {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 1px var(--rose);
+  }
+  .thumb:hover { border-color: var(--rose); }
+  .thumb .del {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: rgba(184, 122, 122, 0.95);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    font-size: 11px;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+    line-height: 1;
+  }
+  .thumb:hover .del { opacity: 1; }
+  .thumb .idx {
+    position: absolute;
+    bottom: 1px; left: 3px;
+    color: white;
+    font-size: 10px;
+    text-shadow: 0 0 3px rgba(0,0,0,0.9);
+  }
+  .filmstrip-empty {
+    color: var(--taupe);
+    font-style: italic;
+    font-size: 13px;
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+  }
+
+  /* FORMS */
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--taupe-dark);
+    margin-bottom: 4px;
+    margin-top: 12px;
+    letter-spacing: 0.3px;
+  }
+  label:first-child { margin-top: 0; }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 7px 10px;
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  textarea { resize: vertical; min-height: 44px; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--rose);
+  }
+  input[type="color"] {
+    width: 100%;
+    height: 30px;
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    background: var(--cream);
+    cursor: pointer;
+  }
+  input[type="file"] {
+    font-size: 11px;
+    font-family: inherit;
+  }
+  .slider-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .slider-row input[type="range"] { flex: 1; }
+  .slider-row span {
+    font-size: 11px;
+    color: var(--taupe);
+    min-width: 36px;
+    text-align: right;
+  }
+  button {
+    background: var(--rose);
+    color: white;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.3px;
+  }
+  button:hover { background: var(--rose-dark); }
+  button:disabled {
+    background: var(--cream-dark);
+    color: var(--taupe);
+    cursor: not-allowed;
+  }
+  button.secondary {
+    background: var(--cream);
+    color: var(--taupe-dark);
+    border: 1px solid var(--taupe);
+  }
+  button.secondary:hover:not(:disabled) { background: var(--cream-dark); }
+  button.full { width: 100%; margin-top: 8px; }
+  button.next-btn { padding: 10px 20px; font-size: 14px; }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .gallery-item {
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    padding: 6px;
+    cursor: pointer;
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .gallery-item:hover {
+    border-color: var(--rose);
+    transform: translateY(-1px);
+  }
+  .gallery-item img { max-width: 100%; max-height: 100%; }
+  .gallery-item .del {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: rgba(184, 122, 122, 0.9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    font-size: 11px;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .gallery-item:hover .del { opacity: 1; }
+  .shape-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .shape-btn {
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+    color: var(--taupe-dark);
+    font-size: 12px;
+  }
+  .shape-btn:hover { background: var(--cream-dark); }
+  .shape-btn.active {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+  }
+  .layer-card {
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 6px;
+  }
+  .mark-bar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .mark-chip { padding:5px 11px; border-radius:16px; border:1px solid var(--cream-dark); background: var(--cream); color: var(--taupe-dark); font-size:12px; cursor:pointer; }
+  .mark-chip.active { background: var(--rose); color:#fff; border-color: var(--rose); }
+  .mark-chip.add { border-style: dashed; }
+  .mark-chip.rm { padding:5px 8px; margin-left:auto; }
+  .fx-row { display:flex; gap:16px; }
+  .fx-group { margin-top:6px; }
+  .layer-head { margin-bottom: 4px; display:flex; align-items:center; justify-content:space-between; }
+  .layer-title { font-size: 13px; font-weight: bold; color: var(--taupe-dark); letter-spacing: .3px; }
+  .switch-row { display:flex; align-items:center; gap:5px; font-size:12px; margin:0; cursor:pointer; }
+  .style-sub { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--cream-dark); }
+  .style-sub .sub-label { font-size: 11px; color: var(--taupe); margin: 8px 0 4px; display:block; text-transform: uppercase; letter-spacing: .5px; }
+  .style-sub .color-line { display:flex; gap:8px; align-items:center; }
+  .style-sub .color-line input[type="color"] { width: 38px; height: 30px; padding: 0; flex: none; margin: 0; }
+  .style-sub .color-line .slider-row { flex: 1; }
+  .divider {
+    height: 1px;
+    background: var(--cream-dark);
+    margin: 14px 0;
+  }
+  .small-note {
+    font-size: 11px;
+    color: var(--taupe);
+    font-style: italic;
+    margin-top: 4px;
+  }
+  .corner-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .corner-btn {
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 4px;
+    padding: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--taupe-dark);
+  }
+  .corner-btn:hover { background: var(--cream-dark); }
+  .toggle-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .toggle-row button {
+    flex: 1;
+    padding: 6px;
+    font-size: 11px;
+    background: var(--cream);
+    color: var(--taupe-dark);
+    border: 1px solid var(--cream-dark);
+  }
+  .toggle-row button.active {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--taupe-dark);
+  }
+  .checkbox-row input { accent-color: var(--rose); }
+
+  /* STEP 1 upload area */
+  .upload-zone {
+    border: 2px dashed var(--cream-dark);
+    border-radius: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    background: var(--cream);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+  }
+  .upload-zone:hover {
+    border-color: var(--rose);
+    background: var(--panel-solid);
+  }
+  .upload-zone .icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+  }
+  .upload-zone .main {
+    color: var(--taupe-dark);
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .upload-zone .sub {
+    color: var(--taupe);
+    font-size: 12px;
+    font-style: italic;
+  }
+
+  .loaded-count {
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--taupe-dark);
+    text-align: center;
+  }
+  .loaded-count strong { color: var(--rose-dark); font-weight: normal; }
+
+  /* STEP 3 save status */
+  .save-status {
+    text-align: center;
+    padding: 20px;
+    color: var(--taupe);
+    font-style: italic;
+  }
+  .save-progress {
+    width: 100%;
+    height: 8px;
+    background: var(--cream);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .save-progress-bar {
+    height: 100%;
+    background: var(--rose);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .settings-btn {
+    background: var(--panel-solid);
+    border: 2px solid var(--cream-dark);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    margin-left: 10px;
+  }
+  .settings-btn:hover { background: var(--cream-dark); transform: rotate(25deg); }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(56, 49, 63, 0.3);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--panel-solid);
+    border-radius: var(--radius);
+    padding: 26px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px var(--shadow);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: var(--cream-dark);
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .modal h2 {
+    margin-bottom: 18px;
+    color: var(--taupe-dark);
+    font-size: 19px;
+  }
+  .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .theme-choice {
+    border-radius: 8px;
+    border: 2px solid var(--cream-dark);
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .theme-choice:hover { transform: translateY(-2px); }
+  .theme-choice.active { border-color: var(--rose); box-shadow: 0 0 0 2px var(--rose); }
+  .theme-swatch-preview { height: 34px; border-radius: 6px; }
+  .theme-choice-label { font-size: 12px; font-weight: 600; color: var(--ink); text-align: center; }
+  .size-row { display: flex; gap: 8px; }
+  .size-choice {
+    flex: 1;
+    padding: 9px;
+    text-align: center;
+    border-radius: 8px;
+    border: 2px solid var(--cream-dark);
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 12px;
+  }
+  .size-choice.active { background: var(--rose); color: white; border-color: var(--rose); }
+  .settings-donate {
+    display: block;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--cream-dark);
+    color: var(--taupe-dark);
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    margin-top: 6px;
+  }
+  .settings-donate:hover { background: var(--rose); color: white; }
+  .settings-field { margin-bottom: 16px; }
+  .settings-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--taupe);
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <!-- {{BRAND_LOGO_SVG}} — Replace this inline SVG with your own brand logo. -->
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1.1em" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:-0.18em;margin-right:.3em"><rect x="8" y="8" width="84" height="84" rx="12" fill="currentColor" opacity="0.15"/><rect x="8" y="8" width="84" height="84" rx="12" fill="none" stroke="currentColor" stroke-width="3"/><rect x="22" y="32" width="56" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/><text x="50" y="58" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="currentColor" font-style="italic">©</text></svg><span id="header-app-title">{{APP_TITLE}}</span></h1>
+    <div class="subtitle" id="header-subtitle">{{APP_SUBTITLE}}</div>
+  </div>
+  <div class="stepper">
+    <div class="step-pill active" data-pill="1"><span class="num">1</span>Load</div>
+    <span class="step-arrow">→</span>
+    <div class="step-pill" data-pill="2"><span class="num">2</span>Design</div>
+    <span class="step-arrow">→</span>
+    <div class="step-pill" data-pill="3"><span class="num">3</span>Place &amp; Save</div>
+    <button class="settings-btn" onclick="toggleSettings()" title="Settings">⚙️</button>
+  </div>
+</header>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="toggleSettings()">✕</button>
+    <h2>⚙️ Settings</h2>
+
+    <div class="settings-field">
+      <label class="settings-label">Theme</label>
+      <div class="theme-grid">
+        <div class="theme-choice" data-theme="dusk" onclick="setTheme('dusk')">
+          <div class="theme-swatch-preview" style="background: linear-gradient(135deg,#D2CAD8,#B7ADBF);"></div>
+          <div class="theme-choice-label">Light</div>
+        </div>
+        <div class="theme-choice" data-theme="dark" onclick="setTheme('dark')">
+          <div class="theme-swatch-preview" style="background: linear-gradient(135deg,#222536,#302C3E);"></div>
+          <div class="theme-choice-label">Dark</div>
+        </div>
+        <div class="theme-choice" data-theme="soft-mono" onclick="setTheme('soft-mono')">
+          <div class="theme-swatch-preview" style="background: linear-gradient(135deg,#F7F7F7,#D0D0D0);"></div>
+          <div class="theme-choice-label">Mono</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-field">
+      <label class="settings-label">Text size</label>
+      <div class="size-row">
+        <div class="size-choice" data-size="s" onclick="setSize('s')">S</div>
+        <div class="size-choice" data-size="m" onclick="setSize('m')">M</div>
+        <div class="size-choice" data-size="l" onclick="setSize('l')">L</div>
+      </div>
+    </div>
+
+    <div class="settings-field">
+      <label class="settings-label">Reading</label>
+      <div class="toggle-row" style="margin-top:0;">
+        <button id="dyslexic-toggle-btn" onclick="toggleDyslexicFont()" style="flex:1;">Dyslexia-friendly font: Off</button>
+      </div>
+    </div>
+
+    <div class="settings-field">
+      <label class="settings-label">Max batch size</label>
+      <select id="batch-cap-select" onchange="setBatchCap(this.value)" style="width:100%; padding:7px 10px; background:var(--cream); border:1px solid var(--cream-dark); border-radius:6px; font-family:inherit; font-size:13px; color:var(--ink);">
+        <option value="10">10 images (safest for phones)</option>
+        <option value="20">20 images</option>
+        <option value="50">50 images</option>
+        <option value="0">No limit (desktop recommended)</option>
+      </select>
+      <div class="small-note" style="margin-top:4px;">Higher numbers may be slow on phones or older computers.</div>
+    </div>
+
+    <div class="settings-field">
+      <label class="settings-label">Backup</label>
+      <div style="display:flex; gap:8px;">
+        <button class="secondary" style="flex:1" onclick="downloadBackup()">⬇ Save backup</button>
+        <button class="secondary" style="flex:1" onclick="document.getElementById('restore-input').click()">⬆ Restore</button>
+        <input type="file" id="restore-input" accept="application/json" style="display:none" onchange="restoreBackup(event)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT: Wizard -->
+  <div class="left-col">
+    <div class="step-panel">
+
+      <!-- STEP 1 -->
+      <div class="step-content" data-step="1">
+        <div class="step-header">
+          <h2>Step 1 · Load your images</h2>
+          <div class="step-desc">one at a time, or a whole batch</div>
+        </div>
+        <div class="step-body">
+          <div class="upload-zone" id="uploadZone">
+            <div class="icon">🖼️</div>
+            <div class="main">Click to choose images</div>
+            <div class="sub">or drag &amp; drop · select multiple for batch</div>
+            <input type="file" id="loadImage" accept="image/*" multiple style="display:none;">
+          </div>
+          <div class="loaded-count" id="loadedCount" style="display:none;">
+            <strong id="loadedCountNum">0</strong> image(s) loaded · see them in the filmstrip
+          </div>
+          <div id="savedWatermarksRow" style="margin-top:14px; display:none;">
+            <div class="divider"></div>
+            <label class="settings-label" style="margin-bottom:6px;">Saved watermarks</label>
+            <button class="secondary full" id="chooseWatermarkBtn">📑 Choose a saved watermark</button>
+            <div class="small-note" style="text-align:center; margin-top:6px;">Load a watermark you built before</div>
+          </div>
+          <div style="margin-top: 14px; text-align: center;">
+            <button class="secondary" id="clearAll" style="font-size: 12px;">Clear all</button>
+          </div>
+        </div>
+        <div class="step-nav">
+          <div></div>
+          <button class="next-btn" id="goStep2" disabled>Next: Design →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-content" data-step="2" style="display:none;">
+        <div class="step-header">
+          <h2>Step 2 · Design your watermark</h2>
+          <div class="step-desc">text, shapes, or import your own · preview updates live</div>
+        </div>
+        <div class="step-body">
+          <div class="mark-bar"></div>
+          <div class="toggle-row" id="designTabs" style="margin-top:0;">
+            <button id="tabText" class="active">Text</button>
+            <button id="tabShape">Shape</button>
+          </div>
+          <div class="small-note" style="margin:6px 0 2px;">Text and shape move, rotate and scale together as one group.</div>
+
+          <div class="layer-card" id="textCard">
+            <div class="layer-head">
+              <span class="layer-title">Text layer</span>
+              <label class="switch-row"><input type="checkbox" id="textOn" checked> show</label>
+            </div>
+            <div id="textControls">
+              <label>Text</label>
+              <textarea id="wmText">© your name</textarea>
+
+              <label>Font</label>
+              <select id="wmFont">
+                <option value="Georgia">Georgia</option>
+                <option value="Palatino">Palatino</option>
+                <option value="'Brush Script MT', cursive">Brush Script</option>
+                <option value="'Courier New'">Courier</option>
+                <option value="Arial">Arial</option>
+                <option value="'Times New Roman'">Times</option>
+                <option value="Impact">Impact</option>
+              </select>
+
+              <label>Size</label>
+              <div class="slider-row">
+                <input type="range" id="wmSize" min="10" max="200" value="48">
+                <span id="wmSizeVal">48</span>
+              </div>
+              <div class="style-sub" id="textStyle"></div>
+            </div>
+          </div>
+
+          <div class="layer-card" id="shapeCard">
+            <div class="layer-head">
+              <span class="layer-title">Shape layer</span>
+            </div>
+            <select id="shapeKind">
+              <option value="none">None</option>
+              <option value="rect">Rectangle</option>
+              <option value="round">Rounded rectangle</option>
+              <option value="ellipse">Circle / oval</option>
+              <option value="heart">Heart</option>
+              <option value="star">Star</option>
+              <option value="diamond">Diamond</option>
+              <option value="triangle">Triangle</option>
+              <option value="hexagon">Hexagon</option>
+            </select>
+            <div id="shapeControls" style="display:none;">
+              <label>Width</label>
+              <div class="slider-row"><input type="range" id="shapeW" min="10" max="600" value="160"><span id="shapeWVal">160</span></div>
+              <label>Height</label>
+              <div class="slider-row"><input type="range" id="shapeH" min="10" max="600" value="80"><span id="shapeHVal">80</span></div>
+              <label>Offset from text · across</label>
+              <div class="slider-row"><input type="range" id="shapeX" min="-300" max="300" value="0"><span id="shapeXVal">0</span></div>
+              <label>Offset from text · up / down</label>
+              <div class="slider-row"><input type="range" id="shapeY" min="-300" max="300" value="0"><span id="shapeYVal">0</span></div>
+              <div class="toggle-row" style="margin-top:10px;">
+                <button id="shapeBehind" class="active">Behind text</button>
+                <button id="shapeFront">In front</button>
+              </div>
+              <div class="style-sub" id="shapeStyle"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <label>Import your own watermark (PNG w/ transparency)</label>
+          <input type="file" id="importWM" accept="image/*">
+          <button class="secondary" id="clearImport" style="font-size:11px; margin-top:6px;">Remove imported image</button>
+
+          <div class="divider"></div>
+
+          <label>Saved designs</label>
+          <div class="gallery" id="gallery"></div>
+          <div class="small-note" id="galleryNote">No saved designs yet.</div>
+          <button class="full" id="saveToGallery" style="margin-top:8px;">💾 Save current design</button>
+        </div>
+        <div class="step-nav">
+          <button class="secondary" id="backTo1">← Back</button>
+          <button class="next-btn" id="goStep3">Next: Place &amp; Save →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-content" data-step="3" style="display:none;">
+        <div class="step-header">
+          <h2>Step 3 · Place &amp; save</h2>
+          <div class="step-desc">position, tweak per-image, then export</div>
+        </div>
+        <div class="step-body">
+          <div class="mark-bar"></div>
+          <div class="small-note" style="margin:-2px 0 6px;">Pick a mark here (or click it on the preview), then position it.</div>
+          <label>Opacity</label>
+          <div class="slider-row">
+            <input type="range" id="wmOpacity" min="0" max="100" value="100">
+            <span id="wmOpacityVal">100%</span>
+          </div>
+
+          <label>Rotation</label>
+          <div class="slider-row">
+            <input type="range" id="wmRotation" min="-180" max="180" value="0">
+            <span id="wmRotationVal">0°</span>
+          </div>
+
+          <label>Scale on image</label>
+          <div class="slider-row">
+            <input type="range" id="wmScale" min="10" max="300" value="100">
+            <span id="wmScaleVal">100%</span>
+          </div>
+
+          <label>Quick position</label>
+          <div class="corner-grid">
+            <button class="corner-btn" data-pos="tl">↖</button>
+            <button class="corner-btn" data-pos="tc">↑</button>
+            <button class="corner-btn" data-pos="tr">↗</button>
+            <button class="corner-btn" data-pos="ml">←</button>
+            <button class="corner-btn" data-pos="mc">●</button>
+            <button class="corner-btn" data-pos="mr">→</button>
+            <button class="corner-btn" data-pos="bl">↙</button>
+            <button class="corner-btn" data-pos="bc">↓</button>
+            <button class="corner-btn" data-pos="br">↘</button>
+          </div>
+          <div class="small-note">or drag the watermark on the preview</div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="syncAll" checked> apply placement to all images
+          </label>
+          <div class="small-note">off = tweak each image individually using the filmstrip</div>
+
+          <div class="divider"></div>
+
+          <label>Download format</label>
+          <select id="downloadFormat" style="width:100%; padding:7px 10px;">
+            <option value="auto">Auto (1 image = PNG, 2+ = ZIP)</option>
+            <option value="png">Separate PNG files</option>
+            <option value="zip">One ZIP bundle</option>
+          </select>
+          <div class="small-note">ZIP keeps your downloads folder tidy for big batches.</div>
+
+          <button class="full" id="saveImage" style="margin-top:12px;">✨ Save Current Image</button>
+          <button class="full secondary" id="saveAll">📦 Save All (batch)</button>
+          <div class="small-note">Downloads new files — originals stay safe.</div>
+
+          <div id="saveStatus" style="display:none;">
+            <div class="save-progress"><div class="save-progress-bar" id="saveProgressBar"></div></div>
+            <div class="save-status" id="saveStatusText"></div>
+          </div>
+
+          <!-- Post-save action menu: shown after a batch finishes -->
+          <div id="postSaveMenu" style="display:none; margin-top:14px; padding:14px; background:var(--cream); border:1px solid var(--cream-dark); border-radius:10px;">
+            <div style="font-size:13px; font-weight:600; color:var(--taupe-dark); margin-bottom:10px; text-align:center;">✓ All done! What's next?</div>
+            <button class="full" id="postMoreImages" style="margin-top:6px;">📂 Upload more (same watermark)</button>
+            <button class="full secondary" id="postSaveWatermark" style="margin-top:6px;">💾 Save watermark for later</button>
+            <button class="full secondary" id="postExportWatermark" style="margin-top:6px;">⬇ Export watermark as PNG</button>
+            <button class="full secondary" id="postStartOver" style="margin-top:6px;">🔄 Start over</button>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="secondary" id="backTo2">← Back</button>
+          <button class="secondary" id="startOver">Start over</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT: Preview + Filmstrip -->
+  <div class="right-col">
+    <div class="canvas-wrap">
+      <div class="preview-label">Live preview</div>
+      <div class="preview-counter" id="previewCounter" style="display:none;"></div>
+      <div id="stage">
+        <div id="emptyState" class="empty-state">
+          <div style="font-size: 50px; margin-bottom: 12px; opacity: 0.6;">🖼️</div>
+          <div>Load an image to see the preview here</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filmstrip">
+      <div class="filmstrip-scroll" id="filmstrip">
+        <div class="filmstrip-empty">No images loaded yet.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   ███ BUYER CONFIG — JS ███
+   ---------------------------------------------------------------------
+   Rebrand the app by editing the values below. Everything cosmetic is
+   driven from this one object. For deeper changes (theme colors, fonts),
+   see the "BUYER CONFIG — CSS" block at the top of <style>.
+
+   TITLE / FILENAME placeholders: search this file for
+       {{APP_TITLE}}     → browser tab + header + settings labels
+       {{APP_SUBTITLE}}  → header tagline under the title
+       {{BRAND_LOGO_SVG}}→ header logo (replace the SVG right after it)
+       {{BRAND_FAVICON}} → tab icon (replace the SVG data URL in <head>)
+
+   NOTE on localStorage keys: all browser-stored user data (saved
+   designs, theme, text size, batch cap, etc.) is namespaced under
+   BUYER_CONFIG.STORAGE_PREFIX below. Change the prefix before you
+   ship — any existing test data under the default prefix will not
+   migrate and users will start fresh.
+   ===================================================================== */
+const BUYER_CONFIG = {
+  APP_TITLE:         'Watermark Studio',        // tab + header + labels
+  APP_SUBTITLE:      'add watermarks to your photos in three quick steps',
+  APP_VERSION:       '1.0',
+  EXPORT_SUFFIX:     '_watermarked',            // appended to filenames
+  ZIP_FILENAME:      'watermarked-images',      // zip bundle name (no extension)
+  WATERMARK_EXPORT:  'my-watermark',            // transparent PNG export name
+  DEFAULT_THEME:     'dusk',                    // dusk (light) | dark | soft-mono
+  DEFAULT_BATCH_CAP: 10,                        // 10 | 20 | 50 | 0 (unlimited)
+  STORAGE_PREFIX:    'wm:',                     // see note above — namespace all browser storage
+  BACKUP_PREFIX:     'my-watermark'             // prefix for backup files
+};
+
+// Apply title placeholders in the DOM on load
+(function applyBuyerConfig(){
+  function sub(str){
+    return (str || '')
+      .replace(/\{\{APP_TITLE\}\}/g, BUYER_CONFIG.APP_TITLE)
+      .replace(/\{\{APP_SUBTITLE\}\}/g, BUYER_CONFIG.APP_SUBTITLE);
+  }
+  document.title = BUYER_CONFIG.APP_TITLE;
+  document.addEventListener('DOMContentLoaded', () => {
+    ['header-app-title', 'header-subtitle'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.textContent = sub(el.textContent);
+    });
+  });
+})();
+
+// ===== INLINE ZIP WRITER (uncompressed STORE — fine for PNGs) =====
+(function(){
+  function crc32(data){
+    let c, table = [];
+    for(let n=0;n<256;n++){
+      c = n;
+      for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1);
+      table[n] = c;
+    }
+    let crc = 0 ^ (-1);
+    for(let i=0;i<data.length;i++) crc = (crc>>>8) ^ table[(crc ^ data[i]) & 0xFF];
+    return (crc ^ (-1)) >>> 0;
+  }
+  function str2bytes(s){
+    const b = new Uint8Array(s.length);
+    for(let i=0;i<s.length;i++) b[i] = s.charCodeAt(i) & 0xff;
+    return b;
+  }
+  window.makeZip = function(files){
+    const entries = [], local = [];
+    let offset = 0;
+    for(const f of files){
+      const nameBytes = str2bytes(f.name);
+      const data = f.data;
+      const c = crc32(data);
+      const len = data.length;
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true); dv.setUint16(6, 0, true); dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+      dv.setUint32(14, c, true); dv.setUint32(18, len, true); dv.setUint32(22, len, true);
+      dv.setUint16(26, nameBytes.length, true); dv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      local.push(lh, data);
+      entries.push({nameBytes, crc:c, len, offset});
+      offset += lh.length + data.length;
+    }
+    const centralParts = []; let cdSize = 0;
+    for(const e of entries){
+      const ch = new Uint8Array(46 + e.nameBytes.length);
+      const dv = new DataView(ch.buffer);
+      dv.setUint32(0, 0x02014b50, true);
+      dv.setUint16(4, 20, true); dv.setUint16(6, 20, true); dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true); dv.setUint16(12, 0, true); dv.setUint16(14, 0, true);
+      dv.setUint32(16, e.crc, true); dv.setUint32(20, e.len, true); dv.setUint32(24, e.len, true);
+      dv.setUint16(28, e.nameBytes.length, true); dv.setUint32(42, e.offset, true);
+      ch.set(e.nameBytes, 46);
+      centralParts.push(ch); cdSize += ch.length;
+    }
+    const eocd = new Uint8Array(22);
+    const edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, entries.length, true); edv.setUint16(10, entries.length, true);
+    edv.setUint32(12, cdSize, true); edv.setUint32(16, offset, true);
+    let total = offset + cdSize + 22;
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for(const p of local){ out.set(p, pos); pos += p.length; }
+    for(const p of centralParts){ out.set(p, pos); pos += p.length; }
+    out.set(eocd, pos);
+    return out;
+  };
+})();
+
+  // ===== STATE =====
+  function defaultShape() {
+    return { kind: 'none', w: 160, h: 80, offX: 0, offY: 0, behind: true,
+      fillOn: true, fillColor: '#ffffff', fillOpacity: 0.8,
+      strokeOn: false, strokeColor: '#5c4a37', strokeWidth: 2, strokeOpacity: 1,
+      gradOn: false, gradColor: '#f4b5c7', gradAngle: 90, glowOn: false, glowColor: '#ffffff', glowSize: 14, blend: 'source-over' };
+  }
+  // old saved designs had one 'type' (text/rect/circle/heart): convert to layers
+  function migrateDesign(d) {
+    if (d.type && d.type !== 'text') {
+      const k = { rect: 'rect', circle: 'ellipse', heart: 'heart' }[d.type] || 'rect';
+      const s = d.size || 48;
+      d.shape = Object.assign(defaultShape(), {
+        kind: k, w: k === 'rect' ? s*2 : s*2, h: k === 'rect' ? s : s*2,
+        fillOn: d.fillOn, fillColor: d.fillColor, fillOpacity: d.fillOpacity,
+        strokeOn: d.strokeOn, strokeColor: d.strokeColor, strokeWidth: d.strokeWidth, strokeOpacity: d.strokeOpacity });
+      d.textOn = false;
+    }
+    d.type = 'text';
+    if (d.textOn === undefined) d.textOn = true;
+    d.shape = Object.assign(defaultShape(), d.shape || {});
+    return d;
+  }
+  // Fill / outline block, built once for each layer ('t' = text, 's' = shape)
+  function styleBlockHTML(p) {
+    return `
+      <span class="sub-label">Look</span>
+      <div class="toggle-row">
+        <button data-preset="solid" data-p="${p}">Solid</button>
+        <button data-preset="outline" data-p="${p}">Outline</button>
+        <button data-preset="both" data-p="${p}">Both</button>
+      </div>
+      <div id="${p}fillGroup">
+        <span class="sub-label">Fill color · opacity</span>
+        <div class="color-line">
+          <input type="color" id="${p}fillColor">
+          <div class="slider-row"><input type="range" id="${p}fillOpacity" min="0" max="100"><span id="${p}fillOpacityVal"></span></div>
+        </div>
+      </div>
+      <span class="sub-label">Effects</span>
+      <div class="fx-row">
+        <label class="switch-row"><input type="checkbox" id="${p}gradOn"> Gradient</label>
+        <label class="switch-row"><input type="checkbox" id="${p}glowOn"> Soft glow</label>
+      </div>
+      <div id="${p}gradGroup" class="fx-group">
+        <div class="color-line">
+          <input type="color" id="${p}gradColor">
+          <div class="slider-row"><input type="range" id="${p}gradAngle" min="0" max="360"><span id="${p}gradAngleVal"></span></div>
+        </div>
+        <div class="small-note">second color · angle (needs a fill)</div>
+      </div>
+      <div id="${p}glowGroup" class="fx-group">
+        <div class="color-line">
+          <input type="color" id="${p}glowColor">
+          <div class="slider-row"><input type="range" id="${p}glowSize" min="2" max="80"><span id="${p}glowSizeVal"></span></div>
+        </div>
+        <div class="small-note">glow color · softness</div>
+      </div>
+      <select id="${p}blend" style="margin-top:8px;">
+        <option value="source-over">Blend: normal</option>
+        <option value="overlay">Blend: overlay</option>
+        <option value="soft-light">Blend: soft light</option>
+        <option value="multiply">Blend: multiply</option>
+        <option value="screen">Blend: screen</option>
+      </select>
+      <div id="${p}strokeGroup">
+        <span class="sub-label">Outline color · opacity</span>
+        <div class="color-line">
+          <input type="color" id="${p}strokeColor">
+          <div class="slider-row"><input type="range" id="${p}strokeOpacity" min="0" max="100"><span id="${p}strokeOpacityVal"></span></div>
+        </div>
+        <span class="sub-label">Outline thickness</span>
+        <div class="slider-row">
+          <input type="range" id="${p}strokeWidth" min="1" max="20"><span id="${p}strokeWidthVal"></span>
+        </div>
+      </div>`;
+  }
+  const layerOf = p => p === 's' ? state.design.shape : state.design;
+  const state = {
+    step: 1,
+    images: [],
+    currentIdx: -1,
+    syncAll: true,
+    design: {
+      type: 'text',
+      textOn: true,
+      shape: defaultShape(),
+      gradOn: false, gradColor: '#f4b5c7', gradAngle: 90, glowOn: false, glowColor: '#ffffff', glowSize: 14, blend: 'source-over',
+      text: '© your name',
+      font: 'Georgia',
+      size: 48,
+      fillOn: true,
+      fillColor: '#ffffff',
+      fillOpacity: 0.8,
+      strokeOn: false,
+      strokeColor: '#5c4a37',
+      strokeWidth: 2,
+      strokeOpacity: 1,
+      importedImage: null,
+      importedSrc: null,
+    },
+    defaultPlacement: {
+      opacity: 1,
+      rotation: 0,
+      scale: 1,
+      x: 0.5,
+      y: 0.9,
+    }
+  };
+
+  // Up to 3 marks. Each has its own design and its own placement per image.
+  // state.design / img.placement / state.defaultPlacement always point at the ACTIVE mark.
+  const MAX_MARKS = 3;
+  const MARK_SPOTS = [[0.5, 0.9], [0.5, 0.1], [0.5, 0.5]];
+  state.designs = [state.design];
+  state.defaultPlacements = [state.defaultPlacement];
+  state.activeMark = 0;
+
+  function switchMark(i) {
+    state.activeMark = i;
+    state.design = state.designs[i];
+    state.defaultPlacement = state.defaultPlacements[i];
+    state.images.forEach(im => { im.placement = im.placements[i]; });
+    renderMarkBars(); syncControls(); render();
+  }
+  function addMark() {
+    if (state.designs.length >= MAX_MARKS) return;
+    const i = state.designs.length;
+    const d = { ...state.design, shape: { ...state.design.shape }, text: 'second name' };
+    if (i === 2) d.text = 'third name';
+    state.designs.push(d);
+    const spot = MARK_SPOTS[i];
+    state.defaultPlacements.push({ ...state.defaultPlacement, x: spot[0], y: spot[1] });
+    state.images.forEach(im => im.placements.push({ ...im.placement, x: spot[0], y: spot[1] }));
+    switchMark(i);
+  }
+  function removeMark() {
+    if (state.designs.length <= 1) return;
+    const i = state.activeMark;
+    state.designs.splice(i, 1);
+    state.defaultPlacements.splice(i, 1);
+    state.images.forEach(im => im.placements.splice(i, 1));
+    switchMark(Math.max(0, i - 1));
+  }
+  function renderMarkBars() {
+    document.querySelectorAll('.mark-bar').forEach(bar => {
+      bar.innerHTML = '';
+      state.designs.forEach((d, i) => {
+        const b = document.createElement('button');
+        b.className = 'mark-chip' + (i === state.activeMark ? ' active' : '');
+        b.textContent = 'Mark ' + (i + 1);
+        b.onclick = () => switchMark(i);
+        bar.appendChild(b);
+      });
+      if (state.designs.length < MAX_MARKS) {
+        const a = document.createElement('button');
+        a.className = 'mark-chip add'; a.textContent = '+ Add';
+        a.title = 'Add another text / shape mark (up to 3)';
+        a.onclick = addMark; bar.appendChild(a);
+      }
+      if (state.designs.length > 1) {
+        const r = document.createElement('button');
+        r.className = 'mark-chip rm'; r.textContent = '🗑'; r.title = 'Remove this mark';
+        r.onclick = removeMark; bar.appendChild(r);
+      }
+    });
+  }
+
+  function currentImage() { return state.images[state.currentIdx] || null; }
+  function currentWM() {
+    const img = currentImage();
+    if (!img) return { ...state.design, ...state.defaultPlacement };
+    return { ...state.design, ...img.placement };
+  }
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  renderMarkBars();
+  $('textStyle').innerHTML = styleBlockHTML('t');
+  $('shapeStyle').innerHTML = styleBlockHTML('s');
+
+  // ===== STEP NAVIGATION =====
+  function goToStep(n) {
+    state.step = n;
+    document.querySelectorAll('.step-content').forEach(el => {
+      el.style.display = +el.dataset.step === n ? 'flex' : 'none';
+      el.style.flexDirection = 'column';
+      el.style.flex = '1';
+      el.style.minHeight = '0';
+    });
+    document.querySelectorAll('.step-pill').forEach(p => {
+      const num = +p.dataset.pill;
+      p.classList.remove('active', 'done');
+      if (num === n) p.classList.add('active');
+      else if (num < n) p.classList.add('done');
+    });
+    render();
+  }
+  $('goStep2').addEventListener('click', () => goToStep(2));
+  $('goStep3').addEventListener('click', () => goToStep(3));
+  $('backTo1').addEventListener('click', () => goToStep(1));
+  $('backTo2').addEventListener('click', () => goToStep(2));
+  $('startOver').addEventListener('click', () => {
+    if (!confirm('Clear everything and start over?')) return;
+    state.images = [];
+    state.currentIdx = -1;
+    renderFilmstrip();
+    updateLoadedCount();
+    goToStep(1);
+  });
+
+  // make all step-content panels flex columns from the start
+  document.querySelectorAll('.step-content').forEach(el => {
+    el.style.flexDirection = 'column';
+    el.style.flex = '1';
+    el.style.minHeight = '0';
+  });
+  goToStep(1);
+
+  // ===== GALLERY (localStorage) =====
+  const GALLERY_KEY = BUYER_CONFIG.STORAGE_PREFIX + 'gallery';
+  const BATCH_CAP_KEY = BUYER_CONFIG.STORAGE_PREFIX + 'batchCap';
+
+  // Batch cap: user-chosen limit on how many images can load at once
+  let batchCap = parseInt(localStorage.getItem(BATCH_CAP_KEY) || BUYER_CONFIG.DEFAULT_BATCH_CAP, 10);
+  function setBatchCap(v) {
+    batchCap = parseInt(v, 10) || 0;
+    localStorage.setItem(BATCH_CAP_KEY, String(batchCap));
+  }
+  function loadGallery() {
+    try { return JSON.parse(localStorage.getItem(GALLERY_KEY) || '[]'); }
+    catch(e) { return []; }
+  }
+  function saveGallery(g) {
+    try { localStorage.setItem(GALLERY_KEY, JSON.stringify(g)); } catch(e) {}
+  }
+  function renderGallery() {
+    const g = loadGallery();
+    const el = $('gallery');
+    el.innerHTML = '';
+    $('galleryNote').style.display = g.length ? 'none' : 'block';
+    if (typeof refreshChooseWatermarkVisibility === 'function') refreshChooseWatermarkVisibility();
+    g.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'gallery-item';
+      div.title = 'Click to load this design';
+      div.innerHTML = `<img src="${item.preview}" alt="wm"><button class="del">×</button>`;
+      div.onclick = (e) => {
+        if (e.target.classList.contains('del')) {
+          const gal = loadGallery();
+          gal.splice(idx, 1);
+          saveGallery(gal);
+          renderGallery();
+          return;
+        }
+        loadFromGallery(item);
+      };
+      el.appendChild(div);
+    });
+  }
+  function loadFromGallery(item) {
+    Object.assign(state.design, migrateDesign(JSON.parse(JSON.stringify(item.design))));
+    if (item.design.importedSrc) {
+      const img = new Image();
+      img.onload = () => {
+        state.design.importedImage = img;
+        syncControls(); render();
+      };
+      img.src = item.design.importedSrc;
+    } else {
+      state.design.importedImage = null;
+      syncControls(); render();
+    }
+  }
+
+  // ===== CONTROL SYNC =====
+  function syncControls() {
+    const w = currentWM();
+    const sh = w.shape;
+    $('textOn').checked = w.textOn !== false;
+    $('textControls').style.display = w.textOn !== false ? 'block' : 'none';
+    $('shapeKind').value = sh.kind;
+    $('shapeControls').style.display = sh.kind === 'none' ? 'none' : 'block';
+    $('shapeW').value = sh.w; $('shapeWVal').textContent = sh.w;
+    $('shapeH').value = sh.h; $('shapeHVal').textContent = sh.h;
+    $('shapeX').value = sh.offX; $('shapeXVal').textContent = sh.offX;
+    $('shapeY').value = sh.offY; $('shapeYVal').textContent = sh.offY;
+    $('shapeBehind').classList.toggle('active', sh.behind !== false);
+    $('shapeFront').classList.toggle('active', sh.behind === false);
+    $('wmText').value = w.text;
+    $('wmFont').value = w.font;
+    $('wmSize').value = w.size;
+    $('wmSizeVal').textContent = w.size;
+    syncStyle('t', w); syncStyle('s', sh);
+    $('wmOpacity').value = w.opacity * 100;
+    $('wmOpacityVal').textContent = Math.round(w.opacity*100)+'%';
+    $('wmRotation').value = w.rotation;
+    $('wmRotationVal').textContent = w.rotation+'°';
+    $('wmScale').value = w.scale * 100;
+    $('wmScaleVal').textContent = Math.round(w.scale*100)+'%';
+    $('syncAll').checked = state.syncAll;
+
+    // preview counter
+    if (state.images.length === 0) {
+      $('previewCounter').style.display = 'none';
+    } else {
+      $('previewCounter').style.display = 'block';
+      $('previewCounter').textContent = `${state.currentIdx+1} / ${state.images.length}`;
+    }
+  }
+
+  function syncStyle(p, L) {
+    $(p+'fillGroup').style.display = L.fillOn ? 'block' : 'none';
+    $(p+'strokeGroup').style.display = L.strokeOn ? 'block' : 'none';
+    $(p+'fillColor').value = L.fillColor;
+    $(p+'fillOpacity').value = L.fillOpacity * 100;
+    $(p+'fillOpacityVal').textContent = Math.round(L.fillOpacity*100)+'%';
+    $(p+'strokeColor').value = L.strokeColor;
+    $(p+'strokeWidth').value = L.strokeWidth;
+    $(p+'strokeWidthVal').textContent = L.strokeWidth+'px';
+    $(p+'strokeOpacity').value = L.strokeOpacity * 100;
+    $(p+'strokeOpacityVal').textContent = Math.round(L.strokeOpacity*100)+'%';
+    $(p+'gradOn').checked = !!L.gradOn;
+    $(p+'gradGroup').style.display = L.gradOn ? 'block' : 'none';
+    $(p+'gradColor').value = L.gradColor || '#f4b5c7';
+    $(p+'gradAngle').value = L.gradAngle || 0;
+    $(p+'gradAngleVal').textContent = (L.gradAngle || 0) + '°';
+    $(p+'glowOn').checked = !!L.glowOn;
+    $(p+'glowGroup').style.display = L.glowOn ? 'block' : 'none';
+    $(p+'glowColor').value = L.glowColor || '#ffffff';
+    $(p+'glowSize').value = L.glowSize || 14;
+    $(p+'glowSizeVal').textContent = L.glowSize || 14;
+    $(p+'blend').value = L.blend || 'source-over';
+    const mode = L.fillOn && L.strokeOn ? 'both' : L.fillOn ? 'solid' : L.strokeOn ? 'outline' : '';
+    document.querySelectorAll('[data-p="'+p+'"][data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === mode));
+  }
+
+  function updateLoadedCount() {
+    const n = state.images.length;
+    const el = $('loadedCount');
+    if (n === 0) {
+      el.style.display = 'none';
+      $('goStep2').disabled = true;
+    } else {
+      el.style.display = 'block';
+      $('loadedCountNum').textContent = n;
+      $('goStep2').disabled = false;
+    }
+  }
+
+  // ===== DRAW WATERMARK =====
+  function shapePath(ctx, kind, w, h) {
+    ctx.beginPath();
+    const hw = w/2, hh = h/2;
+    if (kind === 'rect') { ctx.rect(-hw, -hh, w, h); }
+    else if (kind === 'round') {
+      const r = Math.min(w, h) * 0.25;
+      ctx.moveTo(-hw + r, -hh);
+      ctx.arcTo(hw, -hh, hw, hh, r); ctx.arcTo(hw, hh, -hw, hh, r);
+      ctx.arcTo(-hw, hh, -hw, -hh, r); ctx.arcTo(-hw, -hh, hw, -hh, r);
+      ctx.closePath();
+    }
+    else if (kind === 'ellipse') { ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI*2); }
+    else if (kind === 'heart') {
+      ctx.moveTo(0, -h*0.25);
+      ctx.bezierCurveTo(-w*0.1, -h*0.55, -w*0.5, -h*0.5, -w*0.5, -h*0.12);
+      ctx.bezierCurveTo(-w*0.5, h*0.2, -w*0.15, h*0.35, 0, h*0.5);
+      ctx.bezierCurveTo(w*0.15, h*0.35, w*0.5, h*0.2, w*0.5, -h*0.12);
+      ctx.bezierCurveTo(w*0.5, -h*0.5, w*0.1, -h*0.55, 0, -h*0.25);
+      ctx.closePath();
+    }
+    else if (kind === 'star') {
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 0.42 : 1, a = -Math.PI/2 + i*Math.PI/5;
+        const x = Math.cos(a)*r*hw, y = Math.sin(a)*r*hh;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+    }
+    else if (kind === 'diamond') { ctx.moveTo(0, -hh); ctx.lineTo(hw, 0); ctx.lineTo(0, hh); ctx.lineTo(-hw, 0); ctx.closePath(); }
+    else if (kind === 'triangle') { ctx.moveTo(0, -hh); ctx.lineTo(hw, hh); ctx.lineTo(-hw, hh); ctx.closePath(); }
+    else if (kind === 'hexagon') {
+      for (let i = 0; i < 6; i++) {
+        const a = i*Math.PI/3, x = Math.cos(a)*hw, y = Math.sin(a)*hh;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+    }
+  }
+
+  // effects shared by text and shape layers
+  function fxFillStyle(L, w, h) {
+    if (!L.gradOn) return L.fillColor;
+    const a = (L.gradAngle || 0) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+    const half = (Math.abs(cs) * w + Math.abs(sn) * h) / 2 || 1;
+    const g = ctx0.createLinearGradient(-cs*half, -sn*half, cs*half, sn*half);
+    g.addColorStop(0, L.fillColor);
+    g.addColorStop(1, L.gradColor || '#f4b5c7');
+    return g;
+  }
+  let ctx0 = null;
+  function fxBegin(ctx, L, m) {
+    ctx0 = ctx;
+    ctx.globalCompositeOperation = L.blend || 'source-over';
+    if (L.glowOn) { ctx.shadowColor = L.glowColor || '#ffffff'; ctx.shadowBlur = (L.glowSize || 14) * m; }
+  }
+
+  function drawShapeLayer(ctx, wm, m) {
+    const s = wm.shape;
+    if (!s || s.kind === 'none') return;
+    const k = wm.scale * m;
+    ctx.save();
+    ctx.translate(s.offX * k, s.offY * k);
+    ctx.lineJoin = 'round';
+    fxBegin(ctx, s, m);
+    shapePath(ctx, s.kind, s.w * k, s.h * k);
+    if (s.fillOn) {
+      ctx.globalAlpha = wm.opacity * s.fillOpacity;
+      ctx.fillStyle = fxFillStyle(s, s.w * k, s.h * k);
+      ctx.fill();
+    }
+    if (s.strokeOn) {
+      ctx.globalAlpha = wm.opacity * s.strokeOpacity;
+      ctx.strokeStyle = s.strokeColor;
+      ctx.lineWidth = s.strokeWidth * m;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawTextLayer(ctx, wm, m) {
+    if (wm.textOn === false) return;
+    if (wm.importedImage) {
+      const img = wm.importedImage;
+      const dw = img.width * wm.scale * m;
+      const dh = img.height * wm.scale * m;
+      ctx.save();
+      ctx.globalAlpha = wm.opacity;
+      fxBegin(ctx, wm, m);
+      ctx.drawImage(img, -dw/2, -dh/2, dw, dh);
+      ctx.restore();
+      return;
+    }
+    const size = wm.size * wm.scale * m;
+    ctx.save();
+    ctx.font = `${size}px ${wm.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    const lines = wm.text.split('\n');
+    const lh = size * 1.1;
+    const totalH = lh * lines.length;
+    fxBegin(ctx, wm, m);
+    const textW = Math.max(...lines.map(l => ctx.measureText(l).width), 1);
+    lines.forEach((line, i) => {
+      const y = -totalH/2 + lh*(i+0.5);
+      if (wm.fillOn) {
+        ctx.globalAlpha = wm.opacity * wm.fillOpacity;
+        ctx.fillStyle = fxFillStyle(wm, textW, totalH);
+        ctx.fillText(line, 0, y);
+      }
+      if (wm.strokeOn) {
+        ctx.globalAlpha = wm.opacity * wm.strokeOpacity;
+        ctx.strokeStyle = wm.strokeColor;
+        ctx.lineWidth = wm.strokeWidth * m;
+        ctx.strokeText(line, 0, y);
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawWatermark(ctx, wm, scaleMultiplier = 1) {
+    ctx.save();
+    const front = wm.shape && wm.shape.behind === false;
+    if (!front) drawShapeLayer(ctx, wm, scaleMultiplier);
+    drawTextLayer(ctx, wm, scaleMultiplier);
+    if (front) drawShapeLayer(ctx, wm, scaleMultiplier);
+    ctx.restore();
+  }
+
+  // ===== RENDER =====
+  var overlayCanvas = null;
+  function render() {
+    const current = currentImage();
+    if (!current) {
+      if (!$('emptyState')) {
+        stage.innerHTML = `<div id="emptyState" class="empty-state">
+          <div style="font-size: 50px; margin-bottom: 12px; opacity: 0.6;">🖼️</div>
+          <div>Load an image to see the preview here</div>
+        </div>`;
+      }
+      overlayCanvas = null;
+      return;
+    }
+
+    let img = $('baseImage');
+    if (!img || img.dataset.src !== current.img.src) {
+      stage.innerHTML = '';
+      img = document.createElement('img');
+      img.id = 'baseImage';
+      img.src = current.img.src;
+      img.dataset.src = current.img.src;
+      stage.appendChild(img);
+      img.onload = () => { overlayCanvas = null; render(); };
+      return;
+    }
+
+    if (!overlayCanvas) {
+      overlayCanvas = document.createElement('canvas');
+      overlayCanvas.id = 'wmCanvas';
+      stage.appendChild(overlayCanvas);
+      attachDrag(overlayCanvas);
+    }
+    overlayCanvas.width = img.clientWidth;
+    overlayCanvas.height = img.clientHeight;
+    overlayCanvas.style.width = img.clientWidth + 'px';
+    overlayCanvas.style.height = img.clientHeight + 'px';
+    overlayCanvas.style.left = img.offsetLeft + 'px';
+    overlayCanvas.style.top = img.offsetTop + 'px';
+
+    const ctx = overlayCanvas.getContext('2d');
+    ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    ctx.drawImage(current.img, 0, 0, overlayCanvas.width, overlayCanvas.height); // so blend effects match the saved file
+    const displayScale = overlayCanvas.width / current.img.naturalWidth;
+    state.designs.forEach((d, i) => {
+      const wm = { ...d, ...current.placements[i] };
+      ctx.save();
+      ctx.translate(wm.x * overlayCanvas.width, wm.y * overlayCanvas.height);
+      ctx.rotate(wm.rotation * Math.PI / 180);
+      drawWatermark(ctx, wm, displayScale);
+      ctx.restore();
+    });
+  }
+
+  // ===== DRAG =====
+  function attachDrag(canvas) {
+    let dragging = false, startX, startY, startWmX, startWmY;
+    canvas.addEventListener('mousedown', e => {
+      const current = currentImage();
+      if (!current) return;
+      // grab whichever mark is closest to the pointer
+      if (state.designs.length > 1) {
+        const r = canvas.getBoundingClientRect();
+        const mx = (e.clientX - r.left) / r.width, my = (e.clientY - r.top) / r.height;
+        let best = state.activeMark, bd = Infinity;
+        current.placements.forEach((pl, i) => {
+          const d = Math.hypot((pl.x - mx) * r.width, (pl.y - my) * r.height);
+          if (d < bd) { bd = d; best = i; }
+        });
+        if (best !== state.activeMark) switchMark(best);
+      }
+      dragging = true;
+      startX = e.clientX; startY = e.clientY;
+      startWmX = current.placement.x; startWmY = current.placement.y;
+    });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const current = currentImage();
+      if (!current) return;
+      const dx = (e.clientX - startX) / canvas.width;
+      const dy = (e.clientY - startY) / canvas.height;
+      const newX = Math.max(0, Math.min(1, startWmX + dx));
+      const newY = Math.max(0, Math.min(1, startWmY + dy));
+      if (state.syncAll) {
+        state.images.forEach(im => { im.placement.x = newX; im.placement.y = newY; });
+      } else {
+        current.placement.x = newX;
+        current.placement.y = newY;
+      }
+      render();
+    });
+    window.addEventListener('mouseup', () => dragging = false);
+  }
+
+  // ===== THUMB =====
+  function makeThumb(img) {
+    const t = document.createElement('canvas');
+    const max = 70;
+    const r = Math.min(max / img.naturalWidth, max / img.naturalHeight);
+    t.width = img.naturalWidth * r;
+    t.height = img.naturalHeight * r;
+    t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+    return t.toDataURL('image/jpeg', 0.7);
+  }
+
+  function renderFilmstrip() {
+    const strip = $('filmstrip');
+    strip.innerHTML = '';
+    if (state.images.length === 0) {
+      strip.innerHTML = '<div class="filmstrip-empty">No images loaded yet.</div>';
+      return;
+    }
+    state.images.forEach((im, idx) => {
+      const div = document.createElement('div');
+      div.className = 'thumb' + (idx === state.currentIdx ? ' active' : '');
+      div.title = im.filename;
+      div.innerHTML = `<img src="${im.thumb}"><div class="idx">${idx+1}</div><button class="del">×</button>`;
+      div.onclick = (e) => {
+        if (e.target.classList.contains('del')) {
+          state.images.splice(idx, 1);
+          if (state.currentIdx >= state.images.length) state.currentIdx = state.images.length - 1;
+          renderFilmstrip();
+          syncControls();
+          updateLoadedCount();
+          render();
+          return;
+        }
+        state.currentIdx = idx;
+        overlayCanvas = null;
+        renderFilmstrip();
+        syncControls();
+        render();
+      };
+      strip.appendChild(div);
+    });
+  }
+
+  // ===== IMAGE LOADING =====
+  function handleImageFiles(files) {
+    if (!files || files.length === 0) return;
+    // Enforce the user's chosen batch cap. 0 = unlimited.
+    let fileArr = Array.from(files);
+    if (batchCap > 0) {
+      const room = Math.max(0, batchCap - state.images.length);
+      if (fileArr.length > room) {
+        const dropped = fileArr.length - room;
+        fileArr = fileArr.slice(0, room);
+        if (room === 0) {
+          alert(`You've reached the ${batchCap}-image limit. Save or clear some first, or raise the max in Settings.`);
+          return;
+        } else {
+          alert(`Only ${room} more image(s) fit in the ${batchCap}-image batch — loading those, skipping ${dropped}. Raise the max in Settings if you need more at once.`);
+        }
+      }
+    }
+    const promises = fileArr.map(file => new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          resolve({
+            img,
+            filename: file.name.replace(/\.[^.]+$/, ''),
+            thumb: makeThumb(img),
+            placements: state.defaultPlacements.map(pl => ({ ...pl })),
+            placement: null
+          });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }));
+    Promise.all(promises).then(loaded => {
+      loaded.forEach(im => { im.placement = im.placements[state.activeMark]; });
+      const wasEmpty = state.images.length === 0;
+      state.images.push(...loaded);
+      if (wasEmpty) state.currentIdx = 0;
+      renderFilmstrip();
+      updateLoadedCount();
+      syncControls();
+      render();
+    });
+  }
+
+  // upload zone
+  $('uploadZone').addEventListener('click', () => $('loadImage').click());
+  $('loadImage').addEventListener('change', e => handleImageFiles(e.target.files));
+  $('uploadZone').addEventListener('dragover', e => {
+    e.preventDefault();
+    $('uploadZone').style.borderColor = 'var(--rose)';
+  });
+  $('uploadZone').addEventListener('dragleave', () => {
+    $('uploadZone').style.borderColor = '';
+  });
+  $('uploadZone').addEventListener('drop', e => {
+    e.preventDefault();
+    $('uploadZone').style.borderColor = '';
+    handleImageFiles(e.dataTransfer.files);
+  });
+  $('clearAll').addEventListener('click', () => {
+    state.images = [];
+    state.currentIdx = -1;
+    renderFilmstrip();
+    updateLoadedCount();
+    render();
+  });
+
+  // ===== DESIGN CONTROLS =====
+  $('textOn').addEventListener('change', e => {
+    state.design.textOn = e.target.checked;
+    syncControls(); render();
+  });
+  $('shapeKind').addEventListener('change', e => {
+    state.design.shape.kind = e.target.value;
+    syncControls(); render();
+  });
+  [['shapeW','w'],['shapeH','h'],['shapeX','offX'],['shapeY','offY']].forEach(([id,key]) => {
+    $(id).addEventListener('input', e => { state.design.shape[key] = +e.target.value; $(id+'Val').textContent = e.target.value; render(); });
+  });
+  $('shapeBehind').addEventListener('click', () => { state.design.shape.behind = true; syncControls(); render(); });
+  $('shapeFront').addEventListener('click', () => { state.design.shape.behind = false; syncControls(); render(); });
+  // text layer basics (these were dropped in the last rewrite)
+  $('wmText').addEventListener('input', e => { state.design.text = e.target.value; render(); });
+  $('wmFont').addEventListener('change', e => { state.design.font = e.target.value; render(); });
+  $('wmSize').addEventListener('input', e => { state.design.size = +e.target.value; $('wmSizeVal').textContent = e.target.value; render(); });
+
+  // Text / Shape tabs so only one layer's options show at a time
+  function setDesignTab(t) {
+    $('textCard').style.display = t === 'text' ? 'block' : 'none';
+    $('shapeCard').style.display = t === 'shape' ? 'block' : 'none';
+    $('tabText').classList.toggle('active', t === 'text');
+    $('tabShape').classList.toggle('active', t === 'shape');
+  }
+  $('tabText').addEventListener('click', () => setDesignTab('text'));
+  $('tabShape').addEventListener('click', () => setDesignTab('shape'));
+  setDesignTab('text');
+
+  ['t','s'].forEach(p => {
+    const L = () => layerOf(p);
+    $(p+'fillColor').addEventListener('input', e => { L().fillColor = e.target.value; render(); });
+    $(p+'fillOpacity').addEventListener('input', e => { L().fillOpacity = +e.target.value/100; $(p+'fillOpacityVal').textContent = e.target.value+'%'; render(); });
+    $(p+'strokeColor').addEventListener('input', e => { L().strokeColor = e.target.value; render(); });
+    $(p+'strokeWidth').addEventListener('input', e => { L().strokeWidth = +e.target.value; $(p+'strokeWidthVal').textContent = e.target.value+'px'; render(); });
+    $(p+'strokeOpacity').addEventListener('input', e => { L().strokeOpacity = +e.target.value/100; $(p+'strokeOpacityVal').textContent = e.target.value+'%'; render(); });
+    $(p+'gradOn').addEventListener('change', e => { L().gradOn = e.target.checked; syncControls(); render(); });
+    $(p+'glowOn').addEventListener('change', e => { L().glowOn = e.target.checked; syncControls(); render(); });
+    $(p+'gradColor').addEventListener('input', e => { L().gradColor = e.target.value; render(); });
+    $(p+'gradAngle').addEventListener('input', e => { L().gradAngle = +e.target.value; $(p+'gradAngleVal').textContent = e.target.value+'°'; render(); });
+    $(p+'glowColor').addEventListener('input', e => { L().glowColor = e.target.value; render(); });
+    $(p+'glowSize').addEventListener('input', e => { L().glowSize = +e.target.value; $(p+'glowSizeVal').textContent = e.target.value; render(); });
+    $(p+'blend').addEventListener('change', e => { L().blend = e.target.value; render(); });
+    document.querySelectorAll('[data-p="'+p+'"][data-preset]').forEach(b => b.addEventListener('click', () => {
+      const m = b.dataset.preset;
+      L().fillOn = m !== 'outline';
+      L().strokeOn = m !== 'solid';
+      syncControls(); render();
+    }));
+  });
+
+  // ===== PLACEMENT CONTROLS =====
+  function applyPlacement(fn) {
+    if (state.images.length === 0) {
+      fn(state.defaultPlacement);
+    } else if (state.syncAll) {
+      state.images.forEach(im => fn(im.placement));
+    } else {
+      fn(currentImage().placement);
+    }
+  }
+  $('wmOpacity').addEventListener('input', e => {
+    const v = +e.target.value / 100;
+    applyPlacement(p => p.opacity = v);
+    $('wmOpacityVal').textContent = e.target.value+'%';
+    render();
+  });
+  $('wmRotation').addEventListener('input', e => {
+    const v = +e.target.value;
+    applyPlacement(p => p.rotation = v);
+    $('wmRotationVal').textContent = e.target.value+'°';
+    render();
+  });
+  $('wmScale').addEventListener('input', e => {
+    const v = +e.target.value / 100;
+    applyPlacement(p => p.scale = v);
+    $('wmScaleVal').textContent = e.target.value+'%';
+    render();
+  });
+  document.querySelectorAll('.corner-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const pos = b.dataset.pos;
+      const map = {
+        tl:[0.1,0.1], tc:[0.5,0.1], tr:[0.9,0.1],
+        ml:[0.1,0.5], mc:[0.5,0.5], mr:[0.9,0.5],
+        bl:[0.1,0.9], bc:[0.5,0.9], br:[0.9,0.9]
+      };
+      applyPlacement(p => { p.x = map[pos][0]; p.y = map[pos][1]; });
+      render();
+    });
+  });
+  $('syncAll').addEventListener('change', e => {
+    state.syncAll = e.target.checked;
+    if (state.syncAll && currentImage()) {
+      const src = { ...currentImage().placement };
+      state.images.forEach(im => { im.placements[state.activeMark] = { ...src }; im.placement = im.placements[state.activeMark]; });
+    }
+  });
+
+  // import
+  $('importWM').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        state.design.importedImage = img;
+        state.design.importedSrc = ev.target.result;
+        state.design.textOn = true;
+        syncControls(); render();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('clearImport').addEventListener('click', () => {
+    state.design.importedImage = null; state.design.importedSrc = null;
+    $('importWM').value = ''; syncControls(); render();
+  });
+
+  $('saveToGallery').addEventListener('click', () => {
+    const prev = document.createElement('canvas');
+    prev.width = 120; prev.height = 120;
+    const pctx = prev.getContext('2d');
+    pctx.fillStyle = '#f7f1e8';
+    pctx.fillRect(0,0,120,120);
+    pctx.save();
+    pctx.translate(60, 60);
+    const tempWM = {
+      ...state.design,
+      opacity: 1,
+      rotation: 0,
+      scale: state.design.importedImage
+        ? Math.min(100 / state.design.importedImage.width, 100 / state.design.importedImage.height)
+        : (state.design.shape.kind !== 'none'
+            ? 100 / Math.max(state.design.shape.w, state.design.shape.h, 1)
+            : 60 / Math.max(state.design.size, 1))
+    };
+    drawWatermark(pctx, tempWM, 1);
+    pctx.restore();
+    const gal = loadGallery();
+    const designCopy = { ...state.design, shape: { ...state.design.shape } };
+    delete designCopy.importedImage;
+    gal.unshift({ preview: prev.toDataURL('image/png'), design: designCopy });
+    saveGallery(gal);
+    renderGallery();
+  });
+
+  // ===== SAVE =====
+  function renderImageToCanvas(imageEntry) {
+    const out = document.createElement('canvas');
+    out.width = imageEntry.img.naturalWidth;
+    out.height = imageEntry.img.naturalHeight;
+    const ctx = out.getContext('2d');
+    ctx.drawImage(imageEntry.img, 0, 0);
+    state.designs.forEach((d, i) => {
+      const wm = { ...d, ...imageEntry.placements[i] };
+      ctx.save();
+      ctx.translate(wm.x * out.width, wm.y * out.height);
+      ctx.rotate(wm.rotation * Math.PI / 180);
+      drawWatermark(ctx, wm, 1);
+      ctx.restore();
+    });
+    return out;
+  }
+  function downloadBlob(blob, filename) {
+    // Standard browser download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 300);
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  }
+
+  // Figure out which format the user wants for this batch.
+  // 'auto' picks PNG for single images, ZIP for 2+.
+  function resolveSaveFormat(count) {
+    const pick = $('downloadFormat').value;
+    if (pick === 'auto') return count > 1 ? 'zip' : 'png';
+    return pick;
+  }
+
+  $('saveImage').addEventListener('click', async () => {
+    const current = currentImage();
+    if (!current) { alert('No image loaded!'); return; }
+    const canvas = renderImageToCanvas(current);
+    const blob = await canvasToBlob(canvas);
+    downloadBlob(blob, current.filename + BUYER_CONFIG.EXPORT_SUFFIX + '.png');
+    showPostSaveMenu();
+  });
+
+  $('saveAll').addEventListener('click', async () => {
+    if (state.images.length === 0) { alert('No images loaded!'); return; }
+    const status = $('saveStatus');
+    const bar = $('saveProgressBar');
+    const text = $('saveStatusText');
+    status.style.display = 'block';
+    $('saveAll').disabled = true;
+    $('saveImage').disabled = true;
+
+    const format = resolveSaveFormat(state.images.length);
+
+    try {
+      if (format === 'zip') {
+        // Render all into canvases, then bundle into one zip
+        const files = [];
+        for (let i = 0; i < state.images.length; i++) {
+          text.textContent = `Preparing ${i+1} of ${state.images.length}...`;
+          bar.style.width = ((i+1) / state.images.length * 90) + '%';
+          const canvas = renderImageToCanvas(state.images[i]);
+          const blob = await canvasToBlob(canvas);
+          const buf = await blob.arrayBuffer();
+          const safe = state.images[i].filename.replace(/[^a-z0-9_\- ]/gi, '_');
+          files.push({ name: safe + BUYER_CONFIG.EXPORT_SUFFIX + '.png', data: new Uint8Array(buf) });
+          await new Promise(r => setTimeout(r, 30));
+        }
+        text.textContent = 'Zipping...';
+        bar.style.width = '95%';
+        const zipBytes = window.makeZip(files);
+        const stamp = new Date().toISOString().slice(0,10);
+        downloadBlob(new Blob([zipBytes], {type:'application/zip'}), `${BUYER_CONFIG.ZIP_FILENAME}-${stamp}.zip`);
+        bar.style.width = '100%';
+        text.textContent = `✓ Zipped ${state.images.length} images!`;
+      } else {
+        // Individual PNG downloads
+        for (let i = 0; i < state.images.length; i++) {
+          text.textContent = `Saving ${i+1} of ${state.images.length}...`;
+          bar.style.width = ((i+1) / state.images.length * 100) + '%';
+          const canvas = renderImageToCanvas(state.images[i]);
+          const blob = await canvasToBlob(canvas);
+          downloadBlob(blob, state.images[i].filename + BUYER_CONFIG.EXPORT_SUFFIX + '.png');
+          await new Promise(r => setTimeout(r, 180));
+        }
+        text.textContent = `✓ Saved ${state.images.length} images!`;
+      }
+    } catch (err) {
+      console.error(err);
+      text.textContent = '⚠ Something went wrong. Try again or lower the batch size.';
+    }
+
+    $('saveAll').disabled = false;
+    $('saveImage').disabled = false;
+    setTimeout(() => { status.style.display = 'none'; bar.style.width = '0%'; }, 3000);
+    showPostSaveMenu();
+  });
+
+  // ===== POST-SAVE ACTION MENU =====
+  function showPostSaveMenu() {
+    $('postSaveMenu').style.display = 'block';
+    // Scroll it into view so the user notices
+    setTimeout(() => $('postSaveMenu').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+  function hidePostSaveMenu() {
+    $('postSaveMenu').style.display = 'none';
+  }
+  $('postMoreImages').addEventListener('click', () => {
+    // Keep the watermark, drop the images, go back to Step 1
+    state.images = [];
+    state.currentIdx = -1;
+    renderFilmstrip();
+    updateLoadedCount();
+    render();
+    hidePostSaveMenu();
+    goToStep(1);
+  });
+  $('postSaveWatermark').addEventListener('click', () => {
+    // Reuse the existing "Save to gallery" flow
+    $('saveToGallery').click();
+    alert('Watermark saved! You can load it again from Step 1 or Step 2.');
+  });
+  $('postExportWatermark').addEventListener('click', () => {
+    exportWatermarkAsPNG();
+  });
+  $('postStartOver').addEventListener('click', () => {
+    if (!confirm('Clear everything (images + current watermark) and start fresh? Saved watermarks stay in your gallery.')) return;
+    state.images = [];
+    state.currentIdx = -1;
+    renderFilmstrip();
+    updateLoadedCount();
+    hidePostSaveMenu();
+    goToStep(1);
+  });
+
+  // ===== EXPORT WATERMARK AS TRANSPARENT PNG =====
+  function exportWatermarkAsPNG() {
+    // Render ALL active marks onto a transparent canvas, auto-cropped to their bounds.
+    // Big enough to capture the full design at render size.
+    const canvasSize = 1200;
+    const tmp = document.createElement('canvas');
+    tmp.width = canvasSize;
+    tmp.height = canvasSize;
+    const ctx = tmp.getContext('2d');
+    state.designs.forEach((d) => {
+      const wm = { ...d, opacity: 1, rotation: 0, scale: 1 };
+      ctx.save();
+      ctx.translate(canvasSize / 2, canvasSize / 2);
+      drawWatermark(ctx, wm, 1);
+      ctx.restore();
+    });
+    // Auto-crop to non-transparent bounds
+    const img = ctx.getImageData(0, 0, canvasSize, canvasSize);
+    let minX = canvasSize, minY = canvasSize, maxX = -1, maxY = -1;
+    for (let y = 0; y < canvasSize; y++) {
+      for (let x = 0; x < canvasSize; x++) {
+        if (img.data[(y * canvasSize + x) * 4 + 3] > 0) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) { alert('Watermark is empty — nothing to export.'); return; }
+    const pad = 10;
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+    maxX = Math.min(canvasSize - 1, maxX + pad); maxY = Math.min(canvasSize - 1, maxY + pad);
+    const cw = maxX - minX + 1, ch = maxY - minY + 1;
+    const out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    out.getContext('2d').drawImage(tmp, minX, minY, cw, ch, 0, 0, cw, ch);
+    out.toBlob(blob => {
+      const stamp = new Date().toISOString().slice(0,10);
+      downloadBlob(blob, `${BUYER_CONFIG.WATERMARK_EXPORT}-${stamp}.png`);
+    }, 'image/png');
+  }
+
+  // ===== CHOOSE WATERMARK (Step 1 flow) =====
+  $('chooseWatermarkBtn').addEventListener('click', () => {
+    // Jump to Step 2 where the saved-designs gallery already lives
+    goToStep(2);
+    // Scroll it into view
+    setTimeout(() => $('gallery').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+  });
+  // Show the "Choose watermark" button only when saved designs exist
+  function refreshChooseWatermarkVisibility() {
+    const g = loadGallery();
+    $('savedWatermarksRow').style.display = g.length ? 'block' : 'none';
+  }
+
+  window.addEventListener('resize', () => render());
+  syncControls();
+  renderGallery();
+  updateLoadedCount();
+
+  // ============ SETTINGS (theme / size / font / backup) ============
+  // Shared setting keys (all under BUYER_CONFIG.STORAGE_PREFIX)
+  const K_THEME = BUYER_CONFIG.STORAGE_PREFIX + 'theme';
+  const K_SIZE  = BUYER_CONFIG.STORAGE_PREFIX + 'textSize';
+  const K_DYS   = BUYER_CONFIG.STORAGE_PREFIX + 'dyslexicFont';
+
+  function setTheme(name) {
+    document.documentElement.setAttribute('data-theme', name);
+    localStorage.setItem(K_THEME, name);
+    document.querySelectorAll('.theme-choice').forEach(el => {
+      el.classList.toggle('active', el.dataset.theme === name);
+    });
+  }
+
+  function setSize(size) {
+    document.documentElement.setAttribute('data-size', size);
+    localStorage.setItem(K_SIZE, size);
+    document.querySelectorAll('.size-choice').forEach(el => {
+      el.classList.toggle('active', el.dataset.size === size);
+    });
+  }
+
+  function setDyslexicFont(on) {
+    document.documentElement.setAttribute('data-font', on ? 'dyslexic' : 'default');
+    localStorage.setItem(K_DYS, on ? '1' : '0');
+    const btn = $('dyslexic-toggle-btn');
+    if (btn) btn.textContent = 'Dyslexia-friendly font: ' + (on ? 'On' : 'Off');
+  }
+  function toggleDyslexicFont() {
+    setDyslexicFont(localStorage.getItem(K_DYS) !== '1');
+  }
+
+  function toggleSettings() {
+    $('settings-modal').classList.toggle('show');
+  }
+
+  function downloadBackup() {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      app: BUYER_CONFIG.APP_TITLE,
+      gallery: loadGallery()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadBlob(blob, `${BUYER_CONFIG.BACKUP_PREFIX}-backup-${stamp}.json`);
+  }
+
+  function restoreBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const gallery = parsed.gallery || parsed;
+        if (!Array.isArray(gallery)) throw new Error('Bad file');
+        saveGallery(gallery);
+        renderGallery();
+      } catch (err) {
+        alert('Could not read that backup file.');
+        console.error('Restore failed', err);
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  function applySavedSettings() {
+    let theme = localStorage.getItem(K_THEME) || BUYER_CONFIG.DEFAULT_THEME;
+    // Fallback for any stale theme values no longer supported
+    const ALLOWED_THEMES = ['dusk', 'dark', 'soft-mono'];
+    if (!ALLOWED_THEMES.includes(theme)) theme = BUYER_CONFIG.DEFAULT_THEME;
+    const size = localStorage.getItem(K_SIZE) || 'm';
+    const dyslexic = localStorage.getItem(K_DYS) === '1';
+    setTheme(theme);
+    setSize(size);
+    setDyslexicFont(dyslexic);
+    // Reflect saved batch cap in the selector
+    const sel = $('batch-cap-select');
+    if (sel) sel.value = String(batchCap);
+  }
+  applySavedSettings();
+  refreshChooseWatermarkVisibility();
+</script>
+
+</body>
+</html>
